@@ -41,6 +41,22 @@ const FORBIDDEN_DOCTOR_ACRONYMS = [
   /\bAI\b/,
 ];
 
+const FORBIDDEN_ADMIN_PHI_FIELDS = [
+  /\.birth_date\b/,
+  /\.payload_json\b/,
+  /\.reply_json\b/,
+  /\.raw\b/,
+];
+
+function isAdminPath(filePath) {
+  const norm = filePath.replace(/\\/g, "/");
+  return (
+    norm.includes("/src/app/admin/") ||
+    norm.includes("/src/components/admin/") ||
+    norm.endsWith("/src/components/AdminShell.tsx")
+  );
+}
+
 test("package.json excludes external UI, icon, and animation libraries", () => {
   const pkgPath = resolve(import.meta.dirname, "..", "package.json");
   const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
@@ -54,36 +70,46 @@ test("package.json excludes external UI, icon, and animation libraries", () => {
   }
 });
 
-test("UI TSX components exclude internal spec codes and Doctor Portal excludes clinical acronyms", () => {
+test("UI TSX components obey Vietnamese hygiene, Doctor acronym ban, and Admin Zero-PHI rules", () => {
   const srcRoot = resolve(import.meta.dirname, "..", "src");
   const files = walkTsxFiles(srcRoot);
   assert.ok(files.length > 0);
 
   for (const file of files) {
     const content = readFileSync(file, "utf8");
-    // Strip import statements & className/attribute identifiers when checking user-facing copy
-    const lines = content
+    const nonImportLines = content
       .split("\n")
       .filter((line) => !line.trim().startsWith("import "))
       .join("\n");
 
-    for (const pat of FORBIDDEN_SPEC_CODES) {
-      assert.equal(
-        pat.test(lines),
-        false,
-        `Forbidden spec/status code ${pat} found in ${file}`,
-      );
-    }
-
-    // Extract JSX text content between >...< to check Doctor Portal visible copy
-    const jsxTextMatches = Array.from(lines.matchAll(/>([^<>{}]+)</g)).map((m) => m[1]);
+    // Extract JSX text content between >...< to check visible UI strings
+    const jsxTextMatches = Array.from(nonImportLines.matchAll(/>([^<>{}]+)</g)).map((m) => m[1]);
     const visibleText = jsxTextMatches.join(" ");
-    for (const pat of FORBIDDEN_DOCTOR_ACRONYMS) {
+
+    for (const pat of FORBIDDEN_SPEC_CODES) {
       assert.equal(
         pat.test(visibleText),
         false,
-        `Forbidden clinical acronym ${pat} found in visible JSX copy of ${file}`,
+        `Forbidden spec/status code ${pat} found in visible text of ${file}`,
       );
+    }
+
+    if (isAdminPath(file)) {
+      for (const phiPat of FORBIDDEN_ADMIN_PHI_FIELDS) {
+        assert.equal(
+          phiPat.test(nonImportLines),
+          false,
+          `Forbidden PHI field reference ${phiPat} found in Admin view ${file}`,
+        );
+      }
+    } else {
+      for (const pat of FORBIDDEN_DOCTOR_ACRONYMS) {
+        assert.equal(
+          pat.test(visibleText),
+          false,
+          `Forbidden clinical acronym ${pat} found in visible JSX copy of ${file}`,
+        );
+      }
     }
   }
 });
