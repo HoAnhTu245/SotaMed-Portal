@@ -6,9 +6,12 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from src.api.admin import router as admin_router
+from src.api.phi_requests import router as phi_requests_router
 from src.auth.routes import router as auth_router
 from src.config import get_settings
 from src.db import check_db
+from src.ehr.routes import router as ehr_router
 
 
 def create_app() -> FastAPI:
@@ -16,7 +19,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     app = FastAPI(
         title=settings.APP_NAME,
-        version="0.1.0",
+        version="0.2.0",
         docs_url="/docs" if settings.APP_ENV != "production" else None,
         redoc_url="/redoc" if settings.APP_ENV != "production" else None,
     )
@@ -52,6 +55,9 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(auth_router)
+    app.include_router(ehr_router)
+    app.include_router(phi_requests_router)
+    app.include_router(admin_router)
     return app
 
 
