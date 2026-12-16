@@ -1,9 +1,10 @@
-"""Admin Portal router aggregating governance, PHI, audit, and ingest endpoints."""
+"""Admin Portal router aggregating governance, PHI, AI jobs, audit, and ingest endpoints."""
 
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends
 
+from src.api.admin.ai_jobs import router as ai_jobs_router
 from src.api.admin.audit import router as audit_router
 from src.api.admin.ingest import router as ingest_router
 from src.api.admin.phi import router as phi_router
@@ -17,5 +18,6 @@ router = APIRouter(
 
 router.include_router(users_router)
 router.include_router(phi_router)
+router.include_router(ai_jobs_router)
 router.include_router(audit_router)
 router.include_router(ingest_router)

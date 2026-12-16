@@ -4,7 +4,7 @@
 
 For the full technical blueprint, database schema, API contracts, and AI/OCR pipeline specifications, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Milestone 1 & 2 Scope (Implemented)
+## Milestone 1–3 Scope (Implemented)
 
 ### Milestone 1 — Foundation, Models, Seed & Auth
 - Repository hygiene and environment configuration (`.gitignore`, `.env.example`, `requirements.txt`, `pyproject.toml`).
@@ -14,20 +14,29 @@ For the full technical blueprint, database schema, API contracts, and AI/OCR pip
 - JWT authentication (`/api/v1/auth/login`, `/api/v1/auth/logout`, `/api/v1/me`, `/api/v1/auth/me`), RBAC guards, and Zero-PHI audit logging with `ANOMALY_BURST` detection.
 
 ### Milestone 2 — Clinical EHR Read APIs, Break-glass PHI Workflow & Admin Governance
-- **Doctor EHR Read APIs** (`src/ehr/schemas.py`, `src/ehr/repository.py`, `src/ehr/documents.py`, `src/ehr/service.py`, `src/ehr/routes.py`):
-  - `GET /api/v1/patients` — List assigned or active break-glass patients with access metadata (`can_approve`, `expires_at`, `access_source`, `break_glass_active`, `summary_status`).
-  - `GET /api/v1/patients/{patient_id}` — Clinical overview, resource counts, and encounters (`404` if unauthorized/unassigned/expired).
-  - `GET /api/v1/patients/{patient_id}/resources` — Paginated latest FHIR resources (`?type=&encounter_id=&limit=&offset=`).
-  - `GET /api/v1/patients/{patient_id}/resources/{resource_type}/{resource_id}` — Specific/latest FHIR resource with decoded `DocumentReference` text (`?version=`).
-  - `GET /api/v1/patients/{patient_id}/documents` — Document links with stale-source detection.
-  - `GET /api/v1/patients/{patient_id}/summary/latest` & `GET /api/v1/patients/{patient_id}/summaries` — Read existing saved clinical summaries (`Cache-Control: no-store`).
-- **Break-glass PHI Access Workflow** (`src/auth/phi_service.py`, `src/api/phi_requests.py`, `src/api/admin/phi.py`):
-  - Doctor endpoints: `POST /api/v1/phi-requests`, `GET /api/v1/phi-requests`, `GET /api/v1/phi-requests/pending`, `GET /api/v1/phi-requests/doctor`, `POST /api/v1/phi-requests/{id}/decision`, `POST /api/v1/phi-requests/{id}/revoke`.
-  - Admin endpoints: `POST /api/v1/admin/phi-requests`, `GET /api/v1/admin/phi-requests`, `GET /api/v1/admin/phi-requests/{id}`, `POST /api/v1/admin/phi-requests/{id}/approve`, `POST /api/v1/admin/phi-requests/{id}/reject`, `POST /api/v1/admin/phi-requests/{id}/decision`, `POST /api/v1/admin/phi-requests/{id}/revoke`, `GET /api/v1/admin/phi-requests/{id}/scope` (Zero-PHI metadata scope excluding `raw`).
-- **Admin Governance & Zero-PHI Audit APIs** (`src/api/admin/users.py`, `src/api/admin/audit.py`, `src/api/admin/ingest.py`):
-  - Users: `GET /api/v1/admin/users`, `GET /api/v1/admin/users/{id}`, `POST /api/v1/admin/users`, `PATCH /api/v1/admin/users/{id}` (self-lock & sole-admin protection, `token_version` invalidation), `POST /api/v1/admin/users/{id}/revoke-sessions`.
-  - Assignments & Four-Eyes Rule: `GET /api/v1/admin/patient-options`, `GET /api/v1/admin/assignments`, `POST /api/v1/admin/assignments`, `PATCH /api/v1/admin/assignments/{id}` (atomic conditional update), `DELETE /api/v1/admin/assignments/{id}`.
-  - Zero-PHI Audit & Ingest: `GET /api/v1/admin/audit-logs` (filters: `q`, `user_id`, `action`, `result`, `resource`, `anomaly_only`, `from_ts`, `to_ts` + allowlist detail sanitization), `GET /api/v1/admin/audit-logs/{id}`, `GET /api/v1/admin/ehr/ingest-runs`.
+- **Doctor EHR Read APIs** (`src/ehr/`): `GET /api/v1/patients`, `/patients/{id}`, `/patients/{id}/resources`, `/patients/{id}/resources/{type}/{rid}`, `/patients/{id}/documents`, `/patients/{id}/summary/latest`, `/patients/{id}/summaries`.
+- **Break-glass PHI Access Workflow** (`src/auth/phi_service.py`, `src/api/phi_requests.py`, `src/api/admin/phi.py`): Doctor requests, approving-doctor decisions, Admin approvals/rejections/revocations, lazy UTC expiration, and Zero-PHI metadata `/scope`.
+- **Admin Governance & Zero-PHI Audit** (`src/api/admin/users.py`, `src/api/admin/audit.py`, `src/api/admin/ingest.py`): User lifecycle, four-eyes assignments, atomic conditional `PATCH`, whitelist-sanitized audit logs, and ingest runs.
+
+### Milestone 3 — AI Clinical Summarization, Assistant Q&A, External Rx OCR & Admin AI Jobs
+- **Shared Guardrails & LLM/Vision Adapter** (`src/core/guardrails.py`, `src/services/llm.py`):
+  - Configurable OpenAI-compatible HTTP adapter (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `MODEL_GENERATE`, `ASSISTANT_MODEL`, `OCR_RX_MODEL`) with deterministic offline mock fallback when no external key is set.
+  - Safe `classify_llm_error()` mapping failures to standardized `error_code` and Zero-PHI `error_summary` (never leaking PHI or raw tracebacks).
+- **AI Clinical Summarization** (`src/summary/cache.py`, `src/summary/pipeline.py`, `src/api/summary.py`, `src/api/summary_edits.py`):
+  - `POST /api/v1/patients/{patient_id}/summary` — Generates 6-block summary (`summary_llm_cache` SHA-256 caching, `AiJob` + `PatientSummary` lifecycle).
+  - `GET /api/v1/patients/{patient_id}/summary/{section}` — Reads individual sections (`overview`, `labs`, `medications`, `history`, `last_visit`, `block_status`, `attention`).
+  - `PATCH /api/v1/summaries/{summary_id}` & `POST /api/v1/summaries/{summary_id}/confirm` — HITL edits (Locked Labs & Source Authority rules) and confirmation.
+- **Clinical Assistant Q&A** (`src/assistant/service.py`, `src/assistant/blocks.py`, `src/assistant/conversation.py`, `src/api/assistant.py`):
+  - `POST /api/v1/patients/{patient_id}/assistant`, `GET/DELETE /api/v1/patients/{patient_id}/assistant/history` (24h TTL purge), and HMAC-verified `GET/PUT/DELETE /api/v1/patients/{patient_id}/assistant/block`.
+- **External Prescription OCR** (`src/ocr/checks.py`, `src/ocr/reader.py`, `src/api/external_rx.py`):
+  - `GET /api/v1/patients/{patient_id}/external-rx`, `POST .../external-rx/scan` (JPEG SOF <= 3 MB validation, daily cap `OCR_RX_DAILY_LIMIT`), `POST .../external-rx`, `DELETE .../external-rx/{rx_id}`.
+- **Admin AI Jobs Monitoring & Retry** (`src/api/admin/ai_jobs.py`):
+  - `GET /api/v1/admin/ai-jobs/stats`, `GET /api/v1/admin/ai-jobs`, `GET /api/v1/admin/ai-jobs/{job_id}`, `POST /api/v1/admin/ai-jobs/{job_id}/retry` (10-minute stale job reconciliation, 6-guard eligibility check, row-locked synchronous retry, strictly Zero-PHI).
+
+## Key Milestone 3 Configuration Variables (`.env.example`)
+- `SUMMARY_LLM_MODE` (`cache_only` | `off` | `live`), `SUMMARY_LLM_CACHE`, `SUMMARY_WAIT_SECONDS`, `SUMMARY_FAULT`
+- `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `MODEL_GENERATE`, `ASSISTANT_MODEL`, `ASSISTANT_HISTORY_TTL_HOURS`
+- `OCR_RX_ENABLED`, `OCR_RX_MODEL`, `OCR_RX_DAILY_LIMIT`
 
 ## Windows Local Setup
 

@@ -141,9 +141,7 @@ def _correlate_duration_ms(db: Session, row: AuditLog, meta: dict[str, Any] | No
     return best_match.duration_ms if best_match is not None else None
 
 
-def _to_audit_log_out(
-    db: Session, row: AuditLog, usernames_by_id: dict[int, str]
-) -> AuditLogOut:
+def _to_audit_log_out(db: Session, row: AuditLog, usernames_by_id: dict[int, str]) -> AuditLogOut:
     sanitized_detail, anomaly_burst, meta = sanitize_audit_detail(row.detail)
     duration_ms = _correlate_duration_ms(db, row, meta)
     ts = as_utc(row.ts)

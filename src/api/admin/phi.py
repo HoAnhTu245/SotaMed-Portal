@@ -84,9 +84,7 @@ def admin_get_phi_request(
     lazy_expire_phi_requests(db)
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
     return to_phi_request_out(db, req)
 
 
@@ -100,9 +98,7 @@ def admin_approve_phi_request(
     """Admin approves a doctor's pending break-glass PHI request."""
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
     return decide_phi_request(
         db,
         req=req,
@@ -123,9 +119,7 @@ def admin_reject_phi_request(
     """Admin rejects a pending break-glass PHI request."""
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
     return decide_phi_request(
         db,
         req=req,
@@ -145,9 +139,7 @@ def admin_decide_phi_request(
     """Admin approves or rejects a pending break-glass PHI request."""
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
     return decide_phi_request(
         db,
         req=req,
@@ -168,9 +160,7 @@ def admin_revoke_phi_request(
     """Admin revokes a PENDING_APPROVAL or ACTIVE PHI request."""
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
     return revoke_phi_request(
         db,
         req=req,
@@ -190,9 +180,7 @@ def admin_get_phi_scope(
     lazy_expire_phi_requests(db)
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
 
     if req.requester_id != admin.id:
         raise HTTPException(

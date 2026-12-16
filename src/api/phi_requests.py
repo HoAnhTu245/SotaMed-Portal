@@ -117,9 +117,7 @@ def decide_doctor_phi_request(
     """Approving doctor (can_approve=True) approves or rejects a pending PHI request."""
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
 
     if (
         get_active_assignment(
@@ -152,9 +150,7 @@ def revoke_doctor_phi_request(
     """Approving doctor (can_approve=True) revokes an active/pending PHI request."""
     req = db.get(PhiAccessRequest, request_id)
     if req is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="PHI request not found")
 
     if (
         get_active_assignment(

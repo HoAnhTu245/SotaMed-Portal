@@ -104,9 +104,7 @@ def create_phi_request(
             )
 
     incident_code = (
-        payload.incident_code.strip()
-        if payload.incident_code
-        else f"INC-{uuid4().hex[:8].upper()}"
+        payload.incident_code.strip() if payload.incident_code else f"INC-{uuid4().hex[:8].upper()}"
     )
     req = PhiAccessRequest(
         incident_code=incident_code,

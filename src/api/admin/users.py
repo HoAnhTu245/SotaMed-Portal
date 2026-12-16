@@ -173,9 +173,7 @@ def create_user(
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-    new_user = db.scalar(
-        select(User).options(joinedload(User.role)).where(User.id == new_user.id)
-    )
+    new_user = db.scalar(select(User).options(joinedload(User.role)).where(User.id == new_user.id))
     assert new_user is not None
 
     audit(
@@ -344,8 +342,7 @@ def list_patient_options(
         )
 
     return [
-        AdminPatientOptionOut(patient_id=pid, active_doctors=grouped[pid])
-        for pid in patient_ids
+        AdminPatientOptionOut(patient_id=pid, active_doctors=grouped[pid]) for pid in patient_ids
     ]
 
 
@@ -397,9 +394,7 @@ def create_assignment(
 
     patient = db.get(Patient, payload.patient_id)
     if patient is None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Unknown patient_id"
-        )
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Unknown patient_id")
 
     now = utcnow()
     exp = as_utc(payload.expires_at)
@@ -409,19 +404,14 @@ def create_assignment(
             detail="expires_at must be in the future",
         )
 
-    if (
-        get_active_assignment(db, doctor_id=doctor.id, patient_id=patient.id)
-        is not None
-    ):
+    if get_active_assignment(db, doctor_id=doctor.id, patient_id=patient.id) is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Doctor already has an active assignment for this patient",
         )
 
     if payload.can_approve:
-        _check_four_eyes_approver(
-            db, admin=admin, doctor_id=doctor.id, patient_id=patient.id
-        )
+        _check_four_eyes_approver(db, admin=admin, doctor_id=doctor.id, patient_id=patient.id)
 
     assignment = DoctorPatient(
         doctor_id=doctor.id,
@@ -478,9 +468,7 @@ def update_assignment(
 
     existing = db.get(DoctorPatient, assignment_id)
     if existing is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
 
     if payload.can_approve is True:
         _check_four_eyes_approver(
@@ -547,9 +535,7 @@ def revoke_assignment(
     """Revoke an active doctor-patient assignment."""
     existing = db.get(DoctorPatient, assignment_id)
     if existing is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found"
-        )
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assignment not found")
     if existing.revoked_at is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT, detail="Assignment already revoked"

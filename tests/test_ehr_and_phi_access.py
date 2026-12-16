@@ -161,9 +161,7 @@ def test_doctor_ehr_detail_resources_documents_and_summaries(
     assert latest_sum.status_code == 200
     assert latest_sum.headers["cache-control"] == "no-store"
     assert latest_sum.json()["summary_code"] == "SUM-0001"
-    summaries_resp = client.get(
-        "/api/v1/patients/SYN-001/summaries", headers=_auth(hang_tok)
-    )
+    summaries_resp = client.get("/api/v1/patients/SYN-001/summaries", headers=_auth(hang_tok))
     assert len(summaries_resp.json()) == 1
 
 
@@ -239,9 +237,7 @@ def test_break_glass_doctor_request_admin_approve_expire_and_revoke(
     db_session.commit()
 
     assert client.get("/api/v1/patients/SYN-001", headers=_auth(duc_tok)).status_code == 404
-    after_exp = client.get(
-        f"/api/v1/admin/phi-requests/{req_id}", headers=_auth(admin_tok)
-    ).json()
+    after_exp = client.get(f"/api/v1/admin/phi-requests/{req_id}", headers=_auth(admin_tok)).json()
     assert after_exp["status"] == "EXPIRED"
 
     # Admin revoke workflow on SYN-002
@@ -351,9 +347,7 @@ def test_admin_phi_request_doctor_approval_and_zero_phi_scope(
     db_session.commit()
 
     # Admin inspects Zero-PHI scope: excludes raw & subject_mismatch
-    scope_resp = client.get(
-        f"/api/v1/admin/phi-requests/{req_id}/scope", headers=_auth(admin_tok)
-    )
+    scope_resp = client.get(f"/api/v1/admin/phi-requests/{req_id}/scope", headers=_auth(admin_tok))
     assert scope_resp.status_code == 200
     scope = scope_resp.json()
     assert scope["patient_id"] == "SYN-004"

@@ -204,9 +204,7 @@ def test_admin_assignments_four_eyes_and_atomic_patch(
     assert patched.status_code == 200
     assert patched.json()["expires_at"] is None
 
-    revoked = client.delete(
-        f"/api/v1/admin/assignments/{assign_id}", headers=_auth(admin_tok)
-    )
+    revoked = client.delete(f"/api/v1/admin/assignments/{assign_id}", headers=_auth(admin_tok))
     assert revoked.status_code == 200
     assert revoked.json()["is_active"] is False
 
@@ -246,9 +244,7 @@ def test_admin_assignments_four_eyes_and_atomic_patch(
     )
 
 
-def test_admin_audit_logs_filtering_and_zero_phi(
-    client: TestClient, db_session: Session
-) -> None:
+def test_admin_audit_logs_filtering_and_zero_phi(client: TestClient, db_session: Session) -> None:
     admin_tok = _login(client, "admin")
     bs_hang = db_session.scalar(select(User).where(User.username == "bs.hang"))
     assert bs_hang is not None
@@ -304,8 +300,6 @@ def test_admin_audit_logs_filtering_and_zero_phi(
     )
 
     # Zero-PHI ingest runs
-    ingest_runs = client.get(
-        "/api/v1/admin/ehr/ingest-runs", headers=_auth(admin_tok)
-    ).json()
+    ingest_runs = client.get("/api/v1/admin/ehr/ingest-runs", headers=_auth(admin_tok)).json()
     assert len(ingest_runs) == 10
     assert "Trần Văn Hùng" not in str(ingest_runs)
