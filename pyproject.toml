@@ -1,0 +1,19 @@
+[project]
+name = "sotamed-portal"
+version = "0.1.0"
+description = "SotaMed Portal — Clinical Summary & Governance Portal"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [".git", ".venv", ".pytest_cache", ".pytest_tmp", "__pycache__", "node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]

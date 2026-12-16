@@ -1,0 +1,35 @@
+# Runtime & Web Framework
+fastapi>=0.141.0
+uvicorn[standard]>=0.34.0
+pydantic>=2.13.0
+pydantic-settings>=2.7.0
+python-dotenv>=1.0.0
+
+# Database & Persistence
+sqlalchemy>=2.0.0
+psycopg[binary]>=3.2.0
+
+# Authentication & Security
+pyjwt>=2.10.0
+bcrypt>=4.2.0
+
+# Object Storage
+boto3>=1.35.0
+
+# AI & Orchestration
+langchain>=1.4.0
+langgraph>=1.2.0
+langchain-openai>=1.6.0
+langchain-anthropic>=1.7.0
+langchain-google-genai>=4.4.0
+google-api-core>=2.0
+openai>=1.0.0
+numpy>=2.0
+
+# Document Export & Tooling
+reportlab>=4.2
+pyyaml>=6.0
+httpx>=0.28.0
+pytest>=8.0.0
+pytest-asyncio>=0.24.0
+ruff>=0.8.0

@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+ENV/
+env/
+
+# Testing & linting
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Local databases & runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite*
+data/app.db*
+
+# Frontend / Node
+node_modules/
+.next/
+out/
+frontend/next-env.d.ts
+frontend/.env.local
+frontend/public/tesseract/
+
+# Agent / IDE
+.codex/
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

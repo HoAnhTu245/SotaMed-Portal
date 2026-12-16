@@ -1,0 +1,1 @@
+"""SotaMed Portal backend package."""
