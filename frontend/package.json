@@ -1,0 +1,32 @@
+{
+  "name": "sotamed-portal-frontend",
+  "version": "0.4.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/copy-tesseract.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/copy-tesseract.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "@tesseract.js-data/vie": "1.0.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "tesseract.js": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "9.39.1",
+    "eslint-config-next": "16.4.1",
+    "postcss": "^8.4.49",
+    "tailwindcss": "3.4.17",
+    "typescript": "5.7.2"
+  }
+}
